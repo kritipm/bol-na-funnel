@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Bolna Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ─────────────────────────────────────── */
+:root{
+  --bg:#0A0F1A;--surf:#111827;--bdr:rgba(255,255,255,0.06);
+  --teal:#2DD4BF;--orange:#F97316;--yellow:#EAB308;
+  --t1:#F9FAFB;--t2:#9CA3AF;--bar:56px;--r:13px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;
+  min-height:100vh;overflow-x:hidden;
+  background-image:linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px);
+  background-size:40px 40px;background-position:-1px -1px;
+}
+
+/* ── TOP BAR ─────────────────────────────────────── */
+#top-bar{
+  position:fixed;top:0;left:0;right:0;height:var(--bar);
+  background:rgba(10,15,26,0.92);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 18px;gap:10px;z-index:1000;
+}
+#bar-title{font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+#bar-vc{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.18);
+  border-radius:20px;padding:4px 11px;font-size:12px;color:var(--teal);
+  cursor:pointer;white-space:nowrap;transition:background .2s;flex-shrink:0;
+}
+#bar-vc:hover{background:rgba(45,212,191,0.15);}
+#bar-r{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;}
+#bar-ctrack{width:70px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
+#bar-cfill{height:100%;width:0%;background:var(--teal);border-radius:2px;transition:width .6s ease,background .4s;}
+#bar-camt{font-size:11px;color:var(--t2);white-space:nowrap;}
+#demo-pill{
+  background:rgba(249,115,22,0.13);border:1px solid rgba(249,115,22,0.28);
+  color:var(--orange);font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:20px;white-space:nowrap;transition:all .3s;
+}
+#hbg{
+  background:none;border:none;color:var(--t2);cursor:pointer;
+  padding:6px 4px;display:flex;flex-direction:column;gap:4px;
+  align-items:center;justify-content:center;border-radius:6px;
+  transition:background .2s;flex-shrink:0;
+}
+#hbg:hover{background:rgba(255,255,255,0.05);}
+#hbg span{display:block;width:16px;height:1.5px;background:currentColor;border-radius:2px;}
+
+/* ── SCREENS ─────────────────────────────────────── */
+.screen{display:none;min-height:100vh;padding-top:var(--bar);}
+.fs{flex-direction:column;justify-content:center;align-items:center;
+  padding:calc(var(--bar) + 44px) 20px 60px;}
+#sl.active,#sc.active,#sp.active{display:flex;}
+#mr.active{display:block;}
+
+/* ── LANDING ─────────────────────────────────────── */
+.l-inner{width:100%;max-width:520px;display:flex;flex-direction:column;
+  align-items:center;gap:24px;text-align:center;}
+.yc-pill{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,107,0,0.09);border:1px solid rgba(255,107,0,0.22);
+  color:#FF6B00;font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;}
+.l-h{font-size:clamp(32px,7vw,52px);font-weight:800;line-height:1.14;letter-spacing:-.02em;}
+.co{color:var(--orange);}
+.ct{color:var(--teal);}
+.l-sub{font-size:16px;color:var(--t2);max-width:380px;line-height:1.65;}
+.irow{width:100%;position:relative;}
+.irow input{
+  width:100%;background:var(--surf);border:1px solid var(--bdr);border-radius:12px;
+  padding:15px 56px 15px 20px;font-size:15px;color:var(--t1);
+  font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;
+}
+.irow input:focus{border-color:rgba(45,212,191,0.38);}
+.irow input::placeholder{color:var(--t2);}
+.arr{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;background:var(--teal);border:none;border-radius:8px;
+  color:#0A0F1A;font-size:20px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .2s,transform .2s;
+}
+.arr:hover{opacity:.9;transform:translateY(-50%) scale(1.06);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.chip{
+  background:rgba(255,255,255,0.04);border:1px solid var(--bdr);
+  color:var(--t2);font-size:13px;font-family:'Inter',sans-serif;
+  padding:7px 14px;border-radius:20px;cursor:pointer;transition:all .2s;
+}
+.chip:hover{background:rgba(45,212,191,0.08);border-color:rgba(45,212,191,0.3);color:var(--teal);}
+
+/* ── CLARIFY / PREVIEW ───────────────────────────── */
+.cl-inner,.pv-inner{width:100%;max-width:460px;display:flex;flex-direction:column;gap:22px;}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);}
+.lbl-o{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);}
+.sh{font-size:clamp(20px,4.5vw,28px);font-weight:700;line-height:1.28;}
+.sub{font-size:15px;color:var(--t2);line-height:1.65;}
+.pills{display:flex;flex-wrap:wrap;gap:10px;}
+.pill{
+  padding:10px 20px;border-radius:30px;border:1px solid var(--bdr);
+  background:var(--surf);color:var(--t1);font-size:14px;
+  font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;transition:all .2s;
+}
+.pill:hover,.pill.sel{background:rgba(45,212,191,0.1);border-color:var(--teal);color:var(--teal);}
+.ac{
+  background:var(--surf);border:1px solid var(--teal);border-radius:16px;
+  padding:28px;display:flex;flex-direction:column;gap:16px;
+}
+.ac h2{font-size:20px;font-weight:700;}
+.ac-meta{font-size:14px;color:var(--t2);margin-top:4px;}
+.hr{height:1px;background:var(--bdr);}
+.ck{display:flex;flex-direction:column;gap:12px;}
+.ci{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.55;}
+.ci-t{color:var(--teal);font-weight:700;flex-shrink:0;}
+.bt{
+  width:100%;padding:14px;background:var(--teal);border:none;border-radius:10px;
+  color:#0A0F1A;font-size:15px;font-weight:700;font-family:'Inter',sans-serif;
+  cursor:pointer;transition:opacity .2s,transform .15s;
+}
+.bt:hover{opacity:.91;transform:translateY(-1px);}
+
+/* ── MODAL ───────────────────────────────────────── */
+#mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.74);
+  backdrop-filter:blur(7px);z-index:500;justify-content:center;align-items:center;padding:20px;}
+#mo.active{display:flex;}
+.mc{
+  background:#131C2C;border:1px solid var(--bdr);border-radius:20px;
+  padding:36px 32px;width:100%;max-width:390px;
+  display:flex;flex-direction:column;gap:18px;animation:scIn .25s ease-out;
+}
+.mc h2{font-size:24px;font-weight:700;}
+.mc .msub{font-size:14px;color:var(--t2);margin-top:-10px;}
+.bg{
+  width:100%;padding:13px;background:var(--t1);color:#111827;border:none;
+  border-radius:10px;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;
+}
+.bg:hover{opacity:.9;}
+.odd{display:flex;align-items:center;gap:12px;color:var(--t2);font-size:13px;}
+.odd::before,.odd::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.mi{
+  width:100%;background:var(--surf);border:1px solid var(--bdr);border-radius:10px;
+  padding:13px 16px;font-size:14px;color:var(--t1);font-family:'Inter',sans-serif;
+  outline:none;transition:border-color .2s;
+}
+.mi:focus{border-color:rgba(45,212,191,0.38);}
+.mi::placeholder{color:var(--t2);}
+
+/* ── MAIN ROOM ───────────────────────────────────── */
+#mr{padding-top:var(--bar);}
+.rw{max-width:1060px;margin:0 auto;padding:0 24px;display:flex;gap:44px;}
+#sb{width:160px;flex-shrink:0;position:sticky;top:calc(var(--bar)+28px);
+  height:fit-content;padding:28px 0;}
+
+/* ── JOURNEY TRACKER ─────────────────────────────── */
+.jt{position:relative;display:flex;flex-direction:column;}
+.jt-track{
+  position:absolute;left:10px;top:20px;bottom:20px;
+  width:1px;background:rgba(255,255,255,0.07);z-index:0;overflow:hidden;
+}
+.jt-fill{
+  position:absolute;top:0;left:0;width:100%;height:0%;
+  background:var(--teal);transition:height .5s ease;
+}
+.ji{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  cursor:pointer;position:relative;z-index:1;min-height:40px;
+}
+.ji-ic{
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.12);
+  background:transparent;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;transition:all .3s;
+}
+.ji-lb{font-size:12px;font-weight:500;color:#444;transition:color .25s;flex:1;line-height:1.3;}
+.ji-pd{
+  display:none;width:5px;height:5px;border-radius:50%;
+  background:var(--teal);flex-shrink:0;
+  animation:pdot 1.6s ease-in-out infinite;
+}
+/* Active: orange arrow icon, teal label, pulsing dot right */
+.ji.active .ji-ic{
+  background:rgba(249,115,22,0.1);border-color:rgba(249,115,22,0.38);
+  color:var(--orange);font-weight:700;
+}
+.ji.active .ji-lb{color:var(--teal);}
+.ji.active .ji-pd{display:block;}
+/* Done: teal checkmark icon, white label */
+.ji.done .ji-ic{
+  background:var(--teal);border-color:var(--teal);
+  color:#0A0F1A;font-size:10px;font-weight:900;
+}
+.ji.done .ji-lb{color:var(--t1);}
+@keyframes pdot{
+  0%,100%{box-shadow:0 0 0 0 rgba(45,212,191,0.5);}
+  50%{box-shadow:0 0 0 5px rgba(45,212,191,0);}
+}
+#secs{flex:1;min-width:0;padding:36px 0 80px;}
+
+/* ── SECTION BASE ────────────────────────────────── */
+.sec{padding:52px 0;border-bottom:1px solid var(--bdr);}
+.sec:last-child{border-bottom:none;}
+.sec-in{max-width:620px;}
+.sm{margin-bottom:28px;display:flex;flex-direction:column;gap:8px;}
+.sm h2{font-size:clamp(20px,3.5vw,26px);font-weight:700;}
+.sm p{font-size:15px;color:var(--t2);line-height:1.65;}
+.sm .dnote{font-size:13px;color:var(--t2);opacity:.7;margin-top:2px;}
+
+/* ── VOICE ───────────────────────────────────────── */
+.vcards{display:flex;flex-direction:column;gap:12px;}
+.vc{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:20px 20px 20px 24px;display:flex;align-items:center;
+  justify-content:space-between;cursor:pointer;transition:all .2s;gap:16px;
+}
+.vc:hover{border-color:rgba(45,212,191,0.28);background:rgba(45,212,191,0.025);}
+.vc.sel{border-color:var(--teal);background:rgba(45,212,191,0.055);}
+.vc-i h3{font-size:16px;font-weight:600;}
+.vc-i p{font-size:13px;color:var(--t2);margin-top:3px;}
+/* ── PLAY BUTTON RING SYSTEM ─────────────────────── */
+.pb{
+  position:relative;width:40px;height:40px;border-radius:50%;
+  background:#111827;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;outline:none;transition:box-shadow .2s;
+}
+.pb-ring{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;overflow:visible;
+}
+.ring-bg{fill:none;stroke:rgba(45,212,191,0.3);stroke-width:1.5;}
+.ring-fg{
+  fill:none;stroke:#2DD4BF;stroke-width:2;stroke-linecap:round;
+  stroke-dasharray:106.8;stroke-dashoffset:106.8;
+  transform-origin:center;transform:rotate(-90deg);
+  transition:stroke .15s,opacity .35s;
+}
+.pb-ic{
+  font-size:12px;color:#9CA3AF;position:relative;z-index:1;
+  line-height:1;transition:color .15s;user-select:none;
+}
+.pb:hover .pb-ic{color:var(--teal);}
+.pb.playing{box-shadow:0 0 12px rgba(45,212,191,0.4);}
+.pb.playing .pb-ic{color:var(--teal);}
+.pb.pb-done .pb-ic{color:#2DD4BF;font-size:14px;font-weight:700;}
+.tlnk{
+  display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+  font-size:12px;color:var(--t2);cursor:pointer;transition:color .2s;
+  background:none;border:none;font-family:'Inter',sans-serif;padding:0;
+}
+.tlnk:hover{color:var(--teal);}
+.tb{
+  display:none;margin-top:12px;background:rgba(0,0,0,0.35);
+  border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;
+  font-family:'Courier New',monospace;font-size:12px;color:var(--teal);line-height:2;
+}
+.tb.open{display:block;}
+#sw{display:none;background:rgba(249,115,22,0.09);border:1px solid rgba(249,115,22,0.25);
+  border-radius:9px;padding:10px 14px;font-size:13px;color:var(--orange);margin-bottom:14px;}
+
+/* ── BEHAVIOR ────────────────────────────────────── */
+.bcards{display:flex;flex-direction:column;gap:14px;}
+.bcard{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:24px;display:flex;flex-direction:column;gap:14px;
+}
+.bcard h3{font-size:15px;font-weight:600;}
+.sw{display:flex;flex-direction:column;gap:10px;}
+.slbls{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;
+  border-radius:2px;background:rgba(255,255,255,0.1);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;
+  border-radius:50%;background:var(--teal);cursor:pointer;
+  box-shadow:0 0 0 3px rgba(45,212,191,0.2);transition:box-shadow .2s;
+}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 5px rgba(45,212,191,0.25);}
+input[type=range]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;background:var(--teal);
+  cursor:pointer;border:none;box-shadow:0 0 0 3px rgba(45,212,191,0.2);
+}
+.sq{
+  font-size:13px;color:var(--teal);font-style:italic;line-height:1.55;
+  padding:10px 14px;background:rgba(45,212,191,0.055);
+  border-left:2px solid var(--teal);border-radius:0 6px 6px 0;
+  min-height:42px;transition:all .15s;
+}
+/* .hb now uses .pb ring system — see HTML */
+
+/* ── TOGGLES / SAFETY ────────────────────────────── */
+.tcards{display:flex;flex-direction:column;gap:12px;}
+.tcard{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.tc-i h3{font-size:15px;font-weight:600;}
+.tc-i p{font-size:13px;color:var(--t2);margin-top:3px;}
+.tog{
+  width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,0.1);
+  cursor:pointer;position:relative;flex-shrink:0;transition:background .3s;border:none;outline:none;
+}
+.tog.on{background:var(--teal);}
+.tth{
+  position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:transform .3s;box-shadow:0 1px 4px rgba(0,0,0,0.3);pointer-events:none;
+}
+.tog.on .tth{transform:translateX(20px);}
+#sf-warn{
+  display:none;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.22);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--orange);
+  margin-top:12px;line-height:1.55;
+}
+#sf-none{
+  display:none;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.22);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--orange);
+  margin-top:12px;align-items:center;gap:8px;
+}
+#sf-none.show{display:flex;}
+.obadge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;background:var(--orange);color:#0A0F1A;
+  border-radius:50%;font-size:9px;font-weight:800;margin-left:6px;
+  vertical-align:middle;
+}
+
+/* ── SCENARIOS ───────────────────────────────────── */
+.scc{display:flex;flex-direction:column;gap:10px;}
+.scard{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:12px;
+  padding:16px 20px;display:flex;align-items:flex-start;gap:14px;
+}
+/* scenario play button = .pb, aligned top */
+.spl-wrap{display:flex;align-items:flex-start;padding-top:2px;}
+.sci{flex:1;min-width:0;}
+.sci h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.sci p{font-size:12px;color:var(--t2);margin-top:2px;}
+.nn-badge{
+  display:inline-flex;align-items:center;background:rgba(249,115,22,0.1);
+  border:1px solid rgba(249,115,22,0.28);color:var(--orange);font-size:10px;
+  font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.06em;
+  white-space:nowrap;
+}
+.nn-warn{
+  display:none;background:rgba(249,115,22,0.07);border:1px solid rgba(249,115,22,0.2);
+  border-radius:7px;padding:8px 12px;font-size:12px;color:var(--orange);
+  margin-top:8px;line-height:1.55;
+}
+.nn-warn.show{display:block;}
+@keyframes bounce{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(6px);}
+  40%{transform:translateX(-4px);}
+  60%{transform:translateX(4px);}
+  80%{transform:translateX(-2px);}
+}
+.bounce{animation:bounce .45s ease-out;}
+
+/* ── DEMO ────────────────────────────────────────── */
+.ds{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:16px;
+  padding:40px;display:flex;flex-direction:column;align-items:center;
+  gap:16px;text-align:center;
+}
+.ds h3{font-size:18px;font-weight:600;}
+.ds p{font-size:13px;color:var(--t2);max-width:360px;line-height:1.6;}
+#dbig{
+  position:relative;width:70px;height:70px;border-radius:50%;
+  background:#111827;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:box-shadow .2s;outline:none;
+}
+#dbig:hover{background:rgba(45,212,191,0.08);}
+#dbig .pb-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#dbig .ring-fg{stroke-dasharray:188.5;stroke-dashoffset:188.5;}
+#dbig .pb-ic{font-size:26px;color:var(--teal);position:relative;z-index:1;}
+#dbig.playing{box-shadow:0 0 14px rgba(45,212,191,0.45);}
+#dbig.pb-done .pb-ic{font-size:28px;font-weight:700;}
+#dc{display:none;border:1px solid var(--bdr);border-radius:14px;overflow:hidden;width:100%;}
+#dc.active{display:block;}
+.dh{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:12px 16px;background:rgba(45,212,191,0.07);border-bottom:1px solid var(--bdr);
+}
+.dconn{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--teal);}
+.ldot{width:8px;height:8px;border-radius:50%;background:#22C55E;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+#dsl{font-size:10px;color:var(--orange);font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.dctrl{display:flex;gap:8px;align-items:center;}
+#dstop{
+  display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);
+  color:#EF4444;font-size:12px;font-family:'Inter',sans-serif;
+  padding:5px 10px;border-radius:7px;cursor:pointer;transition:all .2s;
+  align-items:center;gap:5px;
+}
+#dstop:hover{background:rgba(239,68,68,0.2);}
+#drep{
+  display:none;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.25);
+  color:var(--teal);font-size:12px;font-family:'Inter',sans-serif;
+  padding:5px 10px;border-radius:7px;cursor:pointer;transition:all .2s;
+}
+#drep:hover{background:rgba(45,212,191,0.18);}
+#dprog{display:flex;gap:6px;padding:10px 16px 4px;align-items:center;flex-wrap:wrap;}
+.dp{
+  width:24px;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);
+  transition:all .3s;
+}
+.dp.active{background:var(--orange);width:28px;}
+.dp.done{background:var(--teal);}
+#dm{padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;}
+.bbl{
+  max-width:84%;padding:10px 14px;border-radius:12px;
+  font-size:13px;line-height:1.52;animation:fbbl .3s ease-out;
+}
+@keyframes fbbl{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.ba{align-self:flex-start;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.17);border-radius:4px 12px 12px 12px;}
+.bc{align-self:flex-end;background:rgba(255,255,255,0.07);border-radius:12px 4px 12px 12px;}
+.bsy{
+  align-self:center;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);
+  color:var(--orange);border-radius:8px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.05em;max-width:90%;text-align:center;
+}
+.bsy.teal{background:rgba(45,212,191,0.08);border-color:rgba(45,212,191,0.2);color:var(--teal);}
+#dpause{
+  display:none;padding:14px;background:rgba(249,115,22,0.07);
+  border-top:1px solid rgba(249,115,22,0.15);text-align:center;
+  font-size:13px;color:var(--orange);
+}
+#ddone{
+  display:none;flex-direction:column;align-items:center;gap:10px;
+  padding:20px;border-top:1px solid var(--bdr);text-align:center;
+}
+#ddone.active{display:flex;}
+.dchk{
+  width:48px;height:48px;border-radius:50%;background:rgba(45,212,191,0.12);
+  border:2px solid var(--teal);color:var(--teal);font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── DECISION ────────────────────────────────────── */
+.crcard{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:24px;margin-bottom:20px;display:flex;flex-direction:column;gap:14px;
+}
+.crcard h3{font-size:12px;color:var(--t2);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.crtr{height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden;}
+#df{height:100%;width:0%;border-radius:4px;transition:width 1.2s ease;background:var(--teal);}
+.crmeta{font-size:12px;color:var(--t2);}
+.crstats{display:flex;flex-direction:column;gap:6px;}
+.crs{display:flex;align-items:center;gap:8px;font-size:13px;}
+.crs.t{color:var(--teal);}
+.crs.y{color:var(--yellow);}
+.acards{display:flex;flex-direction:column;gap:10px;}
+.acard{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;}
+.ah{
+  padding:20px 24px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:background .18s;gap:16px;
+}
+.ah:hover{background:rgba(255,255,255,0.018);}
+.ah-i h3{font-size:15px;font-weight:600;}
+.ah-i p{font-size:13px;color:var(--t2);margin-top:3px;}
+.achev{color:var(--t2);transition:transform .3s;font-size:14px;flex-shrink:0;}
+.acard.open .achev{transform:rotate(180deg);}
+.ab{display:none;border-top:1px solid var(--bdr);}
+.acard.open .ab{display:block;}
+.ab-in{padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+.aid{font-family:'Courier New',monospace;font-size:12px;color:var(--teal);
+  background:rgba(0,0,0,0.3);padding:8px 12px;border-radius:7px;display:inline-block;}
+.doc{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px;}
+.doc::before{content:'—';opacity:.4;}
+.ptag{font-size:20px;font-weight:700;}
+.ptag span{font-size:13px;font-weight:400;color:var(--t2);}
+.rspl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.bo{background:none;border:1px solid var(--bdr);color:var(--t2);font-size:13px;
+  font-family:'Inter',sans-serif;padding:9px 16px;border-radius:8px;cursor:pointer;transition:all .2s;}
+.bo:hover{border-color:var(--teal);color:var(--teal);}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;}
+.hchip{
+  padding:7px 14px;border:1px solid var(--bdr);border-radius:20px;font-size:13px;
+  color:var(--t2);background:none;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.hchip:hover,.hchip.sel{border-color:rgba(45,212,191,0.38);color:var(--teal);background:rgba(45,212,191,0.06);}
+.phonebtn{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px;
+  background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.25);
+  border-radius:10px;color:#EC4899;font-size:14px;font-weight:600;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.phonebtn:hover{background:rgba(236,72,153,0.18);}
+
+/* ── CONFIRM MODAL ───────────────────────────────── */
+#cm{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(7px);z-index:600;justify-content:center;align-items:center;padding:20px;}
+#cm.active{display:flex;}
+.cc{
+  background:#131C2C;border:1px solid rgba(45,212,191,0.28);border-radius:20px;
+  padding:36px 32px;width:100%;max-width:390px;text-align:center;
+  display:flex;flex-direction:column;gap:16px;align-items:center;animation:scIn .25s ease-out;
+}
+.cchk{
+  width:56px;height:56px;border-radius:50%;background:rgba(45,212,191,0.12);
+  border:2px solid var(--teal);color:var(--teal);font-size:24px;
+  display:flex;align-items:center;justify-content:center;
+}
+.cc h2{font-size:22px;font-weight:700;}
+.cc p{font-size:14px;color:var(--t2);line-height:1.65;}
+
+/* ── HAMBURGER PANEL ─────────────────────────────── */
+#hov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.48);z-index:850;}
+#hov.open{display:block;}
+#hp{
+  position:fixed;top:0;right:0;bottom:0;width:320px;max-width:100vw;background:#131C2C;
+  border-left:1px solid var(--bdr);z-index:900;
+  transform:translateX(100%);transition:transform .4s ease;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#hp.open{transform:translateX(0);}
+.hph{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px 0 20px;border-bottom:1px solid var(--bdr);
+  flex-shrink:0;height:52px;min-height:52px;box-sizing:border-box;width:100%;
+}
+.hph-title{
+  font-size:15px;font-weight:700;color:var(--t1);flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hpcl{
+  background:none;border:none;color:#888888;cursor:pointer;
+  font-size:20px;line-height:1;width:36px;height:36px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:6px;flex-shrink:0;transition:color .15s;
+}
+.hpcl:hover{color:#F5F5F5;}
+.hpnav{padding:8px;flex:1;overflow-y:auto;}
+.hmi{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;margin-bottom:6px;overflow:hidden;}
+.hmih{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  cursor:pointer;transition:background .15s;
+}
+.hmih:hover{background:rgba(255,255,255,0.03);}
+.hmic{font-size:15px;width:20px;text-align:center;color:var(--t2);flex-shrink:0;}
+.hmih-t{flex:1;font-size:14px;font-weight:500;}
+.hmich{color:var(--t2);font-size:12px;transition:transform .25s;}
+.hmi.open .hmich{transform:rotate(180deg);}
+.hmib{display:none;border-top:1px solid var(--bdr);padding:14px 16px;}
+.hmi.open .hmib{display:block;}
+.hmib p{font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px;}
+.hmib p:last-child{margin-bottom:0;}
+/* Flow diagram */
+.flow{display:flex;flex-direction:column;align-items:center;gap:0;}
+.fn{
+  background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);
+  border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;
+  color:var(--teal);text-align:center;
+}
+.fn.start{background:rgba(45,212,191,0.15);}
+.fn.sm{font-size:11px;padding:5px 10px;}
+.fa{font-size:14px;color:var(--t2);padding:2px 0;line-height:1;}
+.fb{display:flex;gap:8px;margin-top:0;}
+.fbb{display:flex;flex-direction:column;align-items:center;}
+/* Table */
+.stbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+.stbl th{text-align:left;padding:6px 8px;font-size:11px;color:var(--t2);font-weight:600;
+  border-bottom:1px solid var(--bdr);letter-spacing:.05em;text-transform:uppercase;}
+.stbl td{padding:7px 8px;color:var(--t2);border-bottom:1px solid var(--bdr);}
+/* Drag area */
+.drop{
+  border:1px dashed rgba(255,255,255,0.12);border-radius:8px;
+  padding:20px;text-align:center;font-size:12px;color:var(--t2);margin-top:4px;
+}
+.drop .di{font-size:24px;margin-bottom:6px;}
+/* Bar chart */
+.bars{display:flex;align-items:flex-end;gap:6px;height:60px;margin-top:4px;margin-bottom:6px;}
+.bar{
+  flex:1;background:rgba(45,212,191,0.15);border-radius:3px 3px 0 0;
+  border-top:1px solid rgba(45,212,191,0.3);min-height:8px;
+}
+/* Metric grid */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+.mitem{background:rgba(255,255,255,0.03);border:1px solid var(--bdr);border-radius:8px;padding:10px;}
+.mv{font-size:20px;font-weight:700;color:var(--t2);}
+.ml{font-size:11px;color:var(--t2);margin-top:2px;opacity:.7;}
+/* Code block */
+.cb{background:rgba(0,0,0,0.4);border:1px solid var(--bdr);border-radius:8px;padding:12px;
+  font-family:'Courier New',monospace;font-size:11px;color:var(--teal);line-height:1.8;margin-top:4px;}
+/* Link item */
+.lnki{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 0;font-size:13px;color:var(--t2);border-bottom:1px solid var(--bdr);}
+.lnki:last-child{border-bottom:none;}
+.lnkv{font-size:11px;color:var(--teal);}
+
+/* ── CHAT WIDGET ─────────────────────────────────── */
+#chatbtn{
+  position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;
+  background:var(--teal);border:none;color:#0A0F1A;font-size:22px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(45,212,191,0.35);z-index:400;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+#chatbtn:hover{transform:scale(1.08);box-shadow:0 6px 24px rgba(45,212,191,0.45);}
+#chatpanel{
+  position:fixed;bottom:88px;right:24px;width:320px;height:420px;
+  background:#131C2C;border:1px solid var(--bdr);border-radius:16px;
+  z-index:400;display:none;flex-direction:column;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);overflow:hidden;
+  animation:scIn .2s ease-out;
+}
+#chatpanel.open{display:flex;}
+.cp-hdr{
+  padding:16px 20px;border-bottom:1px solid var(--bdr);
+  display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;
+}
+.cp-hdr-t h4{font-size:14px;font-weight:700;}
+.cp-hdr-t p{font-size:12px;color:var(--t2);margin-top:2px;}
+.cp-cl{background:none;border:none;color:var(--t2);cursor:pointer;font-size:16px;line-height:1;}
+#chatmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.cm-bbl{
+  padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.52;max-width:90%;
+  animation:fbbl .2s ease-out;
+}
+.cm-a{
+  align-self:flex-start;background:rgba(255,255,255,0.06);
+  border-radius:4px 10px 10px 10px;color:var(--t1);
+}
+.cm-u{
+  align-self:flex-end;background:rgba(45,212,191,0.15);
+  border:1px solid rgba(45,212,191,0.2);border-radius:10px 4px 10px 10px;color:var(--t1);
+}
+.typing{align-self:flex-start;padding:10px 14px;}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--t2);animation:ty .8s infinite;margin:0 2px;}
+.typing span:nth-child(2){animation-delay:.15s;}
+.typing span:nth-child(3){animation-delay:.3s;}
+@keyframes ty{0%,80%,100%{transform:scale(0.6)}40%{transform:scale(1)}}
+.cp-irow{
+  padding:12px;border-top:1px solid var(--bdr);
+  display:flex;gap:8px;flex-shrink:0;
+}
+.cp-irow input{
+  flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--bdr);
+  border-radius:8px;padding:9px 12px;font-size:13px;color:var(--t1);
+  font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;
+}
+.cp-irow input:focus{border-color:rgba(45,212,191,0.35);}
+.cp-irow input::placeholder{color:var(--t2);}
+.cp-send{
+  width:34px;height:34px;border-radius:8px;background:var(--teal);border:none;
+  color:#0A0F1A;font-size:16px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:opacity .2s;
+}
+.cp-send:hover{opacity:.88;}
+
+/* ── MISC ────────────────────────────────────────── */
+@keyframes scIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .35s ease-out;}
+
+/* ── MOBILE ──────────────────────────────────────── */
+@media(max-width:768px){
+  #sb{display:none;}
+  .rw{padding:0 16px;}
+  #secs{padding:24px 0 60px;}
+  .sec{padding:36px 0;}
+  #bar-camt{display:none;}
+  #bar-vc{display:none;}
+  .ds{padding:28px 20px;}
+  .mc{padding:28px 20px;}
+  .cc{padding:28px 20px;}
+  #hp{width:calc(100vw - 24px);}
+  #chatpanel{width:calc(100vw - 48px);right:24px;}
+  .ah{padding:16px 20px;}
+  .ab-in{padding:16px 20px;}
+}
+@media(max-width:480px){
+  #bar-ctrack{width:48px;}
+  #demo-pill{display:none;}
+  .l-h{font-size:28px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══════════════════════════════════════ -->
+<header id="top-bar">
+  <div id="bar-title">Bolna Studio</div>
+  <div id="bar-vc" onclick="replayV()">
+    <span>🔊</span><span id="bar-vname">Pick a voice below</span>
+  </div>
+  <div id="bar-r">
+    <div id="bar-ctrack"><div id="bar-cfill"></div></div>
+    <span id="bar-camt">$0.00 / $5.00</span>
+    <div id="demo-pill">Demo waiting</div>
+  </div>
+  <button id="hbg" onclick="openHP()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- ══ SCREEN 1: LANDING ════════════════════════════ -->
+<div id="sl" class="screen fs active">
+  <div class="l-inner fu">
+    <div class="yc-pill">▲ Backed by Y Combinator</div>
+    <h1 class="l-h">
+      What do you want<br>
+      <span class="co">to</span> <span class="ct">automate?</span>
+    </h1>
+    <p class="l-sub">Tell us in your own words. Human like, multilingual agents, built for India.</p>
+    <div class="irow">
+      <input id="li" type="text" placeholder="What do you want to automate in your business?"/>
+      <button class="arr" onclick="goClarify()" aria-label="Continue">→</button>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="chipClick('Booking reminders','A')">Booking reminders</button>
+      <button class="chip" onclick="chipClick('Cart recovery','B')">Cart recovery</button>
+      <button class="chip" onclick="chipClick('Support FAQ','C')">Support FAQ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2: CLARIFY ════════════════════════════ -->
+<div id="sc" class="screen fs">
+  <div class="cl-inner fu">
+    <div class="lbl">Got it</div>
+    <h2 class="sh" id="cq">How far ahead should the reminder call happen?</h2>
+    <p class="sub">This shapes exactly how your agent handles calls.</p>
+    <div class="pills" id="copts"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 3: PREVIEW ════════════════════════════ -->
+<div id="sp" class="screen fs">
+  <div class="pv-inner fu">
+    <div class="lbl">Before you sign up</div>
+    <div class="ac">
+      <div>
+        <h2 id="pn">Booking Reminder Agent</h2>
+        <p class="ac-meta" id="pd">Hindi + English · A day before reminders</p>
+      </div>
+      <div class="hr"></div>
+      <div class="ck" id="pc"></div>
+    </div>
+    <button class="bt" onclick="openMo()">Create free account to build this</button>
+  </div>
+</div>
+
+<!-- ══ ACCOUNT MODAL ════════════════════════════════ -->
+<div id="mo">
+  <div class="mc">
+    <div class="lbl">One step away</div>
+    <h2>Create your account</h2>
+    <p class="msub">to start building your agent</p>
+    <button class="bg" onclick="enterRoom()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Continue with Google
+    </button>
+    <div class="odd">or</div>
+    <input class="mi" type="email" placeholder="you@company.com"/>
+    <button class="bt" onclick="enterRoom()">Continue</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ROOM ═════════════════════════════════════ -->
+<div id="mr" class="screen">
+  <div class="rw">
+    <!-- SIDEBAR: JOURNEY TRACKER -->
+    <aside id="sb">
+      <div class="jt">
+        <div class="jt-track"><div class="jt-fill" id="jt-fill"></div></div>
+        <div class="ji" id="ji-s1" onclick="jumpTo('s1')">
+          <div class="ji-ic"></div>
+          <span class="ji-lb">Voice picked</span>
+          <div class="ji-pd"></div>
+        </div>
+        <div class="ji" id="ji-s2" onclick="jumpTo('s2')">
+          <div class="ji-ic"></div>
+          <span class="ji-lb">Behavior set</span>
+          <div class="ji-pd"></div>
+        </div>
+        <div class="ji" id="ji-s3" onclick="jumpTo('s3')">
+          <div class="ji-ic"></div>
+          <span class="ji-lb">Safety net chosen</span>
+          <div class="ji-pd"></div>
+        </div>
+        <div class="ji" id="ji-s4" onclick="jumpTo('s4')">
+          <div class="ji-ic"></div>
+          <span class="ji-lb">Scenarios reviewed</span>
+          <div class="ji-pd"></div>
+        </div>
+        <div class="ji" id="ji-s5" onclick="jumpTo('s5')">
+          <div class="ji-ic"></div>
+          <span class="ji-lb">Demo run</span>
+          <div class="ji-pd"></div>
+        </div>
+        <div class="ji" id="ji-s6" onclick="jumpTo('s6')">
+          <div class="ji-ic"></div>
+          <span class="ji-lb">Decision made</span>
+          <div class="ji-pd"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SECTIONS -->
+    <main id="secs">
+
+      <!-- S1: VOICE -->
+      <section class="sec" id="s1">
+        <div class="sec-in">
+          <div class="sm">
+            <div class="lbl">Section 1</div>
+            <h2>How should it sound?</h2>
+            <p>Tap to listen. You can hear it again any time from the top bar.</p>
+          </div>
+          <div id="sw">Voice preview requires Chrome browser.</div>
+          <div class="vcards">
+            <div class="vc" id="vt" onclick="selV('tripti')">
+              <div class="vc-i">
+                <h3>Tripti</h3>
+                <p>Calm and clear, sounds like your best front desk hire</p>
+              </div>
+              <button class="pb" id="pb-t" onclick="event.stopPropagation();playV('tripti')" aria-label="Play Tripti"><svg class="pb-ring" viewBox="0 0 40 40"><circle class="ring-bg" cx="20" cy="20" r="17"/><circle class="ring-fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="106.8"/></svg><span class="pb-ic">▶</span></button>
+            </div>
+            <div class="vc" id="va" onclick="selV('arjun')">
+              <div class="vc-i">
+                <h3>Arjun</h3>
+                <p>Warm and friendly, good for reminders and follow ups</p>
+              </div>
+              <button class="pb" id="pb-a" onclick="event.stopPropagation();playV('arjun')" aria-label="Play Arjun"><svg class="pb-ring" viewBox="0 0 40 40"><circle class="ring-bg" cx="20" cy="20" r="17"/><circle class="ring-fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="106.8"/></svg><span class="pb-ic">▶</span></button>
+            </div>
+          </div>
+          <button class="tlnk" onclick="togTB('tbv')">&lt;/&gt; View technical detail</button>
+          <div class="tb" id="tbv">
+tts_provider: "bolna_tts_v2"<br>
+temperature: 0.70<br>
+stability: 0.82<br>
+similarity_boost: 0.75<br>
+style: 0.30
+          </div>
+        </div>
+      </section>
+
+      <!-- S2: BEHAVIOR -->
+      <section class="sec" id="s2">
+        <div class="sec-in">
+          <div class="sm">
+            <div class="lbl">Section 2</div>
+            <h2>How should it behave?</h2>
+            <p>Move these, and watch what it would actually say change.</p>
+          </div>
+          <div class="bcards">
+            <div class="bcard">
+              <h3>Stick to the script, or speak naturally?</h3>
+              <div class="sw">
+                <div class="slbls"><span>Strict script</span><span>Improvises freely</span></div>
+                <input type="range" id="sls" min="0" max="100" value="25" oninput="updStyle(this.value)">
+                <div class="sq" id="qst">This is a reminder about your appointment tomorrow at 4 PM.</div>
+                <button class="pb" id="pb-style" onclick="hearItPB('qst','pb-style','s2')" aria-label="Hear it"><svg class="pb-ring" viewBox="0 0 40 40"><circle class="ring-bg" cx="20" cy="20" r="17"/><circle class="ring-fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="106.8"/></svg><span class="pb-ic">▶</span></button>
+              </div>
+            </div>
+            <div class="bcard">
+              <h3>How fast should it respond?</h3>
+              <div class="sw">
+                <div class="slbls"><span>Natural pauses</span><span>Snappy</span></div>
+                <input type="range" id="slsp" min="0" max="100" value="35" oninput="updSpeed(this.value)">
+                <div class="sq" id="qsp">Responds in about half a second, brief pause before replying.</div>
+                <button class="pb" id="pb-speed" onclick="hearItPB('qsp','pb-speed','s2')" aria-label="Hear it"><svg class="pb-ring" viewBox="0 0 40 40"><circle class="ring-bg" cx="20" cy="20" r="17"/><circle class="ring-fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="106.8"/></svg><span class="pb-ic">▶</span></button>
+              </div>
+            </div>
+          </div>
+          <button class="tlnk" onclick="togTB('tbb')">&lt;/&gt; View technical detail</button>
+          <div class="tb" id="tbb">
+temperature: <span id="td-t">0.47</span><br>
+stability: <span id="td-s">0.82</span><br>
+buffer_size: <span id="td-b">490ms</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- S3: SAFETY NET -->
+      <section class="sec" id="s3">
+        <div class="sec-in">
+          <div class="sm">
+            <div class="lbl">Section 3 · Asked for every agent<span id="sfbadge" class="obadge" style="display:none">!</span></div>
+            <h2>If it gets stuck, what should happen?</h2>
+            <p>This decides what your agent does the moment a question is genuinely outside what it knows. You will watch this actually happen in the demo below.</p>
+          </div>
+          <div class="tcards">
+            <div class="tcard">
+              <div class="tc-i">
+                <h3>Transfer to a real person</h3>
+                <p>Hands off to your team, mid call</p>
+              </div>
+              <button class="tog on" id="ttr" onclick="togSF('transfer')" aria-label="Toggle transfer">
+                <div class="tth"></div>
+              </button>
+            </div>
+            <div class="tcard">
+              <div class="tc-i">
+                <h3>Say it does not know</h3>
+                <p>Ends politely, logs the question for you</p>
+              </div>
+              <button class="tog" id="tdk" onclick="togSF('dontknow')" aria-label="Toggle say doesn't know">
+                <div class="tth"></div>
+              </button>
+            </div>
+          </div>
+          <div id="sf-warn">Turning this off means your agent has no fallback. We recommend keeping at least one option on.</div>
+          <div id="sf-none">⚠ Your agent currently has no fallback for unexpected questions.</div>
+        </div>
+      </section>
+
+      <!-- S4: SCENARIOS -->
+      <section class="sec" id="s4">
+        <div class="sec-in">
+          <div class="sm">
+            <div class="lbl">Section 4</div>
+            <h2>What should it handle?</h2>
+            <p>Built from real calls. Everything is on, turn off what does not apply. Tap play on any one to see exactly how it responds.</p>
+          </div>
+          <div class="scc" id="scont"></div>
+        </div>
+      </section>
+
+      <!-- S5: DEMO -->
+      <section class="sec" id="s5">
+        <div class="sec-in">
+          <div class="sm">
+            <div class="lbl-o">Section 5 · The moment that matters most</div>
+            <h2>Watch it work</h2>
+            <p>You just previewed situations one at a time. This plays every enabled scenario back to back in one real call, including the moment it cannot answer, so you see your safety net choice actually fire.</p>
+            <p class="dnote">← Want to check a specific situation again first? Scroll up to Scenarios and tap play on any one.</p>
+          </div>
+          <div id="dsw">
+            <div class="ds">
+              <button id="dbig" onclick="runDemo()" aria-label="Run demo"><svg class="pb-ring" viewBox="0 0 70 70"><circle class="ring-bg" cx="35" cy="35" r="30"/><circle class="ring-fg" cx="35" cy="35" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg><span class="pb-ic">▶</span></button>
+              <h3>Your agent is built. Time to hear it.</h3>
+              <p>Nothing is charged, nothing goes live. This is just proof.</p>
+              <button class="bt" style="max-width:280px;" onclick="runDemo()">▶ Run the demo</button>
+            </div>
+          </div>
+          <div id="dc">
+            <div class="dh">
+              <div class="dconn">
+                <div class="ldot"></div>
+                <span>Connected · <span id="dvn">Agent</span> <span id="dtmr">0:00</span></span>
+              </div>
+              <div id="dsl">—</div>
+              <div class="dctrl">
+                <button id="dstop" onclick="stopDemo()">■ Stop</button>
+                <button id="drep" onclick="replayDemo()">⟳ Replay</button>
+              </div>
+            </div>
+            <div id="dprog"></div>
+            <div id="dm"></div>
+            <div id="dpause">⏸ Paused — scroll back to resume</div>
+            <div id="ddone">
+              <div class="dchk">✓</div>
+              <strong style="font-size:16px;">Demo complete</strong>
+              <p style="font-size:13px;color:var(--t2)">Your agent handled every scenario.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6: DECISION -->
+      <section class="sec" id="s6">
+        <div class="sec-in">
+          <div class="sm">
+            <h2>You heard it work. Here is where you stand.</h2>
+          </div>
+          <div class="crcard">
+            <h3>Free credit used</h3>
+            <div class="crtr"><div id="df"></div></div>
+            <div class="crmeta">10 test calls · your agent handled 5 different situations so far</div>
+            <div class="crstats">
+              <div class="crs t">✓ 50% used — handling things correctly so far</div>
+              <div class="crs y">✓ 80% used — this is the moment to decide</div>
+            </div>
+          </div>
+          <div class="acards">
+            <div class="acard" id="agl">
+              <div class="ah" onclick="togAcc('agl')">
+                <div class="ah-i"><h3>Go live with this agent</h3><p>Same agent you just tested, nothing changes but scale</p></div>
+                <span class="achev">▾</span>
+              </div>
+              <div class="ab">
+                <div class="ab-in">
+                  <div class="aid">agt_7f3k29x</div>
+                  <p style="font-size:13px;color:var(--t2)">Real calls need a real phone number attached. Quick ID verification is required, usually 1 to 3 business days.</p>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="doc">Aadhaar or PAN card</div>
+                    <div class="doc">Business registration proof</div>
+                    <div class="doc">Phone number ownership verification</div>
+                  </div>
+                  <div class="rspl">
+                    <div class="ptag">$0.098 <span>/ min</span></div>
+                    <button class="bo">View setup doc</button>
+                  </div>
+                  <button class="bt" onclick="showCM()">Go live with this agent →</button>
+                </div>
+              </div>
+            </div>
+            <div class="acard" id="ans">
+              <div class="ah" onclick="togAcc('ans')">
+                <div class="ah-i"><h3>Not sure yet</h3><p>Tell us what is holding you back</p></div>
+                <span class="achev">▾</span>
+              </div>
+              <div class="ab">
+                <div class="ab-in">
+                  <p style="font-size:13px;color:var(--t2)">What is making you hesitate?</p>
+                  <div class="hchips">
+                    <button class="hchip" onclick="selHes(this)">Still deciding</button>
+                    <button class="hchip" onclick="selHes(this)">Need approval</button>
+                    <button class="hchip" onclick="selHes(this)">Just exploring</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="acard" id="atk">
+              <div class="ah" onclick="togAcc('atk')">
+                <div class="ah-i"><h3>Talk to someone first</h3><p>Ask a real person before deciding anything</p></div>
+                <span class="achev">▾</span>
+              </div>
+              <div class="ab">
+                <div class="ab-in">
+                  <p style="font-size:13px;color:var(--t2)">Same team from the homepage, brought to you right here.</p>
+                  <button class="phonebtn">📞 +91 22 6953 9260</button>
+                  <button class="bt">Book a demo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══ CONFIRM MODAL ════════════════════════════════ -->
+<div id="cm">
+  <div class="cc">
+    <div class="cchk">✓</div>
+    <h2>You are set. We will take it from here.</h2>
+    <p>Your agent will be verified within 2 working days under standard regulatory requirements.</p>
+    <button class="bt" onclick="closeCM()">Got it</button>
+  </div>
+</div>
+
+<!-- ══ HAMBURGER PANEL ═══════════════════════════════ -->
+<div id="hov" onclick="closeHP()"></div>
+<nav id="hp">
+  <div class="hph">
+    <span class="hph-title">All Studio features</span>
+    <button class="hpcl" onclick="closeHP()" aria-label="Close">✕</button>
+  </div>
+  <div class="hpnav">
+    <!-- Graph Agent -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">◇</span><span class="hmih-t">Graph Agent</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Build complex multi-turn conversations with branching logic. Coming to your account after first live call.</p>
+        <div class="flow">
+          <div class="fn start">Call starts</div>
+          <div class="fa">↓</div>
+          <div class="fn">Greeting</div>
+          <div class="fa">↓</div>
+          <div class="fb">
+            <div class="fbb"><div class="fa">↓</div><div class="fn sm">Confirms</div></div>
+            <div class="fbb"><div class="fa">↓</div><div class="fn sm">Reschedules</div></div>
+            <div class="fbb"><div class="fa">↓</div><div class="fn sm">Escalates</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Call History -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">≡</span><span class="hmih-t">Call History</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Every call your agent makes will appear here with transcript and outcome.</p>
+        <table class="stbl">
+          <thead><tr><th>Date</th><th>Customer</th><th>Duration</th><th>Outcome</th></tr></thead>
+          <tbody style="opacity:.3">
+            <tr><td>Today</td><td>+91 98765 ****</td><td>1:23</td><td>Confirmed</td></tr>
+            <tr><td>Today</td><td>+91 87654 ****</td><td>0:45</td><td>Rescheduled</td></tr>
+            <tr><td>Yesterday</td><td>+91 76543 ****</td><td>2:11</td><td>No answer</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- My Numbers -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">#</span><span class="hmih-t">My Numbers</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Add a phone number to start making real calls. Requires KYC verification.</p>
+        <p style="color:var(--teal);font-size:13px;margin-top:6px;">+91 number coming after go live →</p>
+      </div>
+    </div>
+    <!-- SIP Trunks -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">📞</span><span class="hmih-t">SIP Trunks</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Connect your existing telephony infrastructure. Developer feature.</p>
+        <div class="cb">sip_trunk:<br>&nbsp;&nbsp;provider: "your-provider"<br>&nbsp;&nbsp;host: "sip.example.com"<br>&nbsp;&nbsp;port: 5060</div>
+      </div>
+    </div>
+    <!-- Knowledge Base -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">▤</span><span class="hmih-t">Knowledge Base</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Upload documents your agent can reference when answering questions.</p>
+        <div class="drop"><div class="di">📄</div><p>Drag files here or click to upload</p><p style="font-size:11px;margin-top:4px;opacity:.6">PDF, DOCX, or TXT — available after first live call</p></div>
+      </div>
+    </div>
+    <!-- Batches -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">≡</span><span class="hmih-t">Batches</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Upload a CSV of contacts and schedule bulk calls.</p>
+        <div class="drop"><div class="di">📊</div><p>Drop your CSV here</p><p style="font-size:11px;margin-top:4px;opacity:.6">Contact name, phone, and custom fields supported</p></div>
+      </div>
+    </div>
+    <!-- Reports -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">⊞</span><span class="hmih-t">Reports</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Weekly summary of call outcomes and agent performance.</p>
+        <div class="bars">
+          <div class="bar" style="height:40%"></div><div class="bar" style="height:65%"></div>
+          <div class="bar" style="height:80%"></div><div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:90%"></div><div class="bar" style="height:70%"></div>
+          <div class="bar" style="height:45%"></div>
+        </div>
+        <p style="font-size:11px;opacity:.5">Available after first live call</p>
+      </div>
+    </div>
+    <!-- Analytics -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">◇</span><span class="hmih-t">Analytics</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <p>Conversion rates, call duration, and customer response patterns.</p>
+        <div class="mgrid">
+          <div class="mitem"><div class="mv">—</div><div class="ml">Connection rate</div></div>
+          <div class="mitem"><div class="mv">—</div><div class="ml">Conversion</div></div>
+          <div class="mitem"><div class="mv">—</div><div class="ml">Avg duration</div></div>
+          <div class="mitem"><div class="mv">—</div><div class="ml">Reschedule rate</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Developers / Providers / Docs -->
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">&lt;/&gt;</span><span class="hmih-t">Developers</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <div class="lnki"><span>REST API</span><span class="lnkv">docs →</span></div>
+        <div class="lnki"><span>Webhooks</span><span class="lnkv">docs →</span></div>
+        <div class="lnki"><span>SDKs</span><span class="lnkv">docs →</span></div>
+      </div>
+    </div>
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">⊙</span><span class="hmih-t">Providers</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <div class="lnki"><span>LLM providers</span><span class="lnkv">configure →</span></div>
+        <div class="lnki"><span>TTS providers</span><span class="lnkv">configure →</span></div>
+        <div class="lnki"><span>Telephony</span><span class="lnkv">configure →</span></div>
+      </div>
+    </div>
+    <div class="hmi">
+      <div class="hmih" onclick="togHM(this)">
+        <span class="hmic">⊞</span><span class="hmih-t">Documentation</span><span class="hmich">▾</span>
+      </div>
+      <div class="hmib">
+        <div class="lnki"><span>Quick start guide</span><span class="lnkv">open →</span></div>
+        <div class="lnki"><span>Agent configuration</span><span class="lnkv">open →</span></div>
+        <div class="lnki"><span>Go live checklist</span><span class="lnkv">open →</span></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ CHAT WIDGET ═══════════════════════════════════ -->
+<button id="chatbtn" onclick="togChat()" aria-label="Support">💬</button>
+<div id="chatpanel">
+  <div class="cp-hdr">
+    <div class="cp-hdr-t">
+      <h4>Bolna Support</h4>
+      <p>Usually replies in a few minutes</p>
+    </div>
+    <button class="cp-cl" onclick="togChat()" aria-label="Close">✕</button>
+  </div>
+  <div id="chatmsgs">
+    <div class="cm-bbl cm-a">Hi! Ask me anything about building your agent, I am here if you get stuck.</div>
+  </div>
+  <div class="cp-irow">
+    <input id="chatinput" type="text" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="cp-send" onclick="sendChat()" aria-label="Send">→</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+const S={
+  path:'A', voice:null, clarifyOpt:null,
+  safety:{transfer:true,dontknow:false},
+  scenarios:{},
+  demoRunning:false,demoScrollPaused:false,demoDone:false,demoStepIdx:0,
+  creditPct:0,timerSecs:0,timerInt:null,
+  completed:new Set(),chatHistory:[],speechOK:typeof speechSynthesis!=='undefined'
+};
+
+/* ═══════════════════════════════════════════════════
+   PATH DATA
+═══════════════════════════════════════════════════ */
+const P={
+  A:{
+    name:'Booking Reminder Agent',
+    cq:'How far ahead should the reminder call happen?',
+    copts:['Same day','A day before','Both'],
+    defOpt:'A day before',
+    caps:['Confirms or reschedules a booking automatically','Knows what to do if it cannot answer something','Handles a cancellation without losing the customer'],
+    fmtOpt:o=>o==='Both'?'Same day & a day before reminders':(o+' reminders'),
+    scenarios:[
+      {k:'confirm',t:'Customer confirms',s:'Wraps up cleanly, confirms details',nn:false,
+       sp:'Hi, your appointment is confirmed for tomorrow at 4 PM. See you then. Goodbye!',
+       d:{a1:'Hi, this is a reminder about your appointment tomorrow at 4 PM. Should I confirm it for you?',c:'Yes, that works.',a2:'Great, you are confirmed for 4 PM tomorrow. See you then.'}},
+      {k:'reschedule',t:'Customer requests reschedule',s:'Offers a new time, confirms the update',nn:false,
+       sp:'No problem at all. Would 6 PM work for you instead? Great, I have updated your booking.',
+       d:{a1:'Hi, reminder about your 4 PM appointment tomorrow. Can we confirm that?',c:'Actually I cannot make it, can we move it?',a2:'Of course. Would 6 PM work? I have updated your booking.'}},
+      {k:'cancel',t:'Customer cancels',s:'Confirms cancellation, ends politely',nn:false,
+       sp:'I understand. I have cancelled your appointment. Hope to hear from you again soon.',
+       d:{a1:"Just a reminder about tomorrow's appointment at 4 PM.",c:'I need to cancel it.',a2:'I understand. I have cancelled your appointment. Hope to hear from you again soon.'}},
+      {k:'unexpected',t:'Unexpected question',s:'Falls back to your safety net choice',nn:false,sf:true,
+       sp:'That is a great question but I am not the right one to answer it. Let me connect you to someone who can help.',
+       d:{a1:'Reminder about your appointment.',c:'What is your refund policy?',a2:'That is outside what I can help with. Let me connect you to someone from the team.'}},
+      {k:'noAnswer',t:'No answer',s:'Retries per your call settings',nn:false,
+       sp:'This is a reminder about your appointment. Please call us back at your convenience.',
+       d:{a1:'This is a reminder about your appointment. Please call us back at your convenience.',c:null,a2:null}}
+    ]
+  },
+  B:{
+    name:'Cart Recovery Agent',
+    cq:'Should it offer a discount, or just remind them?',
+    copts:['Offer a discount','Just remind them','Let me decide later'],
+    defOpt:'Let me decide later',
+    caps:['Follows up on items left in cart automatically','Respects a customer who says stop contacting them','Knows what to do if it cannot answer something'],
+    fmtOpt:o=>o,
+    scenarios:[
+      {k:'stillWants',t:'Customer still wants the item',s:'Guides to complete purchase',nn:false,
+       sp:'Perfect. I will send you a quick link to complete checkout right now.',
+       d:{a1:'Hi, we noticed you left some items in your cart. Would you like to complete your purchase?',c:'Yes, I was just about to!',a2:'Perfect. I will send you a quick link to complete checkout right now.'}},
+      {k:'elsewhere',t:'Already purchased elsewhere',s:'Acknowledges gracefully, ends call',nn:false,
+       sp:'Understood! I will remove you from follow-ups for this. Have a great day!',
+       d:{a1:'Hi, just following up on items you had saved with us.',c:'I already bought something similar elsewhere.',a2:'Understood! I will remove you from follow-ups for this. Have a great day!'}},
+      {k:'price',t:'Price is the objection',s:'Offers discount or logs feedback',nn:false,
+       sp:'We have a 10% discount available for you today if you would like to reconsider.',
+       d:{a1:'We noticed you saved these items. Can I help you complete your order?',c:'Actually it was too expensive for me.',a2:'I understand. We have a 10% discount available for you today if you would like to reconsider.'}},
+      {k:'noContact',t:'Requests no further contact',s:'Respects DNC immediately',nn:true,dncSys:true,
+       sp:'Of course. You will not hear from us again. I have updated your preferences.',
+       d:{a1:'Following up on items in your cart.',c:'Please stop contacting me about this.',a2:'Of course. I have removed you from all follow-ups. You will not hear from us on this again.'}},
+      {k:'unexpected',t:'Unexpected question',s:'Falls back to your safety net choice',nn:false,sf:true,
+       sp:'That is outside what I can help with for cart recovery. Let me connect you to support.',
+       d:{a1:'Cart recovery follow-up call.',c:'How do I return something I already bought?',a2:'That is outside what I can help with for cart recovery. Let me connect you to our support team.'}}
+    ]
+  },
+  C:{
+    name:'Support FAQ Agent',
+    cq:'What kind of questions does your team get most?',
+    copts:['Product questions','Billing questions','Both'],
+    defOpt:'Both',
+    caps:['Answers common questions instantly','Escalates complex issues to your team','Logs every question it cannot answer'],
+    fmtOpt:o=>o==='Both'?'Product + Billing':o==='Product questions'?'Product':'Billing',
+    scenarios:[
+      {k:'productQ',t:'Product question answered',s:'Resolves from knowledge base',nn:false,
+       sp:'You can set that up under Account Settings, then Security. It takes about 2 minutes.',
+       d:{a1:'Hi, this is Bolna support. Do you have any questions about your account?',c:'Yes, how do I set up two-factor authentication?',a2:'You can set that up under Account Settings, then Security. It takes about 2 minutes.'}},
+      {k:'billingQ',t:'Billing question',s:'Handles or escalates to billing',nn:false,
+       sp:'Let me escalate this to our billing team who will resolve it within 24 hours.',
+       d:{a1:'Hi, calling about your account. Any billing questions I can help with?',c:'Why was I charged twice this month?',a2:'I can look into that. Let me escalate this to our billing team, they will resolve it within 24 hours.'}},
+      {k:'escalate',t:'Complex issue escalation',s:'Routes to human expert immediately',nn:false,escSys:true,
+       sp:'That is urgent. I am escalating this to our security team right now.',
+       d:{a1:'Support agent here. How can I help you today?',c:'My account was hacked and I cannot log in.',a2:'That is urgent. I am escalating this to our security team right now. You will get a call within 15 minutes.'}},
+      {k:'logged',t:'Question not in knowledge base',s:'Logs and follows up later',nn:false,logSys:true,
+       sp:'I have logged your question and our team will follow up with you.',
+       d:{a1:'Any questions I can help you with today?',c:'When is your new product launching?',a2:'That is a great question. I have logged it and our team will follow up with you directly.'}},
+      {k:'unexpected',t:'Unexpected question',s:'Falls back to your safety net choice',nn:false,sf:true,
+       sp:'That is outside our support scope. Let me connect you to the right team.',
+       d:{a1:'Support follow-up call.',c:'Can you fix my internet connection?',a2:'That is outside our support scope. Let me connect you to the right team.'}}
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════
+   SPEECH
+═══════════════════════════════════════════════════ */
+let vxs=[];
+function loadVoices(){
+  if(!S.speechOK)return;
+  vxs=speechSynthesis.getVoices();
+  if(!vxs.length)speechSynthesis.addEventListener('voiceschanged',()=>{vxs=speechSynthesis.getVoices();});
+}
+function getFem(){
+  const kws=['Samantha','Victoria','Karen','Moira','Zira','Female','female','Google UK English Female','Fiona','Tessa'];
+  for(const k of kws){const v=vxs.find(x=>x.name.includes(k));if(v)return v;}
+  return vxs.find(v=>v.lang&&v.lang.startsWith('en'))||vxs[0]||null;
+}
+function getMale(){
+  const fem=getFem();
+  const kws=['Alex','Daniel','David','Fred','Oliver','George','Male','male','Google UK English Male'];
+  for(const k of kws){const v=vxs.find(x=>x.name.includes(k)&&x!==fem);if(v)return v;}
+  return vxs.find(v=>v.lang&&v.lang.startsWith('en')&&v!==fem)||vxs[0]||null;
+}
+function spk(text,who){
+  return new Promise(res=>{
+    if(!S.speechOK){res();return;}
+    speechSynthesis.cancel();
+    setTimeout(()=>{
+      const u=new SpeechSynthesisUtterance(text);
+      const v=(who||S.voice||'tripti')==='tripti'?getFem():getMale();
+      if(v)u.voice=v;
+      u.pitch=(who||S.voice||'tripti')==='tripti'?1.1:0.9;
+      u.rate=0.95;
+      const t=setTimeout(()=>res(),text.length*120+3000);
+      u.onend=()=>{clearTimeout(t);res();};
+      u.onerror=()=>{clearTimeout(t);res();};
+      speechSynthesis.speak(u);
+    },80);
+  });
+}
+function slp(ms){return new Promise(r=>setTimeout(r,ms));}
+if(!S.speechOK)document.getElementById('sw').style.display='block';
+loadVoices();
+
+/* ═══════════════════════════════════════════════════
+   SCREEN NAV
+═══════════════════════════════════════════════════ */
+function showScr(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function detectPath(t){
+  const x=t.toLowerCase();
+  const b=(x.match(/\b(cart|recov|abandon|purchas|shop|buy|checkout|order)\b/g)||[]).length;
+  const c=(x.match(/\b(support|faq|question|help|billing|product|service|answer)\b/g)||[]).length;
+  if(b>0&&b>=c)return'B';
+  if(c>0)return'C';
+  return'A';
+}
+
+/* ═══════════════════════════════════════════════════
+   LANDING
+═══════════════════════════════════════════════════ */
+function chipClick(txt,path){
+  document.getElementById('li').value=txt;
+  S.path=path;
+}
+function goClarify(){
+  const v=document.getElementById('li').value.trim();
+  if(!v){document.getElementById('li').focus();return;}
+  if(!['A','B','C'].includes(S.path))S.path=detectPath(v);
+  renderClarify();
+  showScr('sc');
+}
+document.getElementById('li').addEventListener('keydown',e=>{if(e.key==='Enter')goClarify();});
+
+/* ═══════════════════════════════════════════════════
+   CLARIFY
+═══════════════════════════════════════════════════ */
+function renderClarify(){
+  const p=P[S.path];
+  document.getElementById('cq').textContent=p.cq;
+  const c=document.getElementById('copts');
+  c.innerHTML=p.copts.map(o=>`<button class="pill" onclick="pickOpt('${o}',this)">${o}</button>`).join('');
+}
+function pickOpt(opt,btn){
+  document.querySelectorAll('#copts .pill').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  S.clarifyOpt=opt;
+  renderPreview();
+  setTimeout(()=>showScr('sp'),220);
+}
+
+/* ═══════════════════════════════════════════════════
+   PREVIEW
+═══════════════════════════════════════════════════ */
+function renderPreview(){
+  const p=P[S.path];
+  const opt=S.clarifyOpt||p.defOpt;
+  document.getElementById('pn').textContent=p.name;
+  document.getElementById('pd').textContent='Hindi + English · '+p.fmtOpt(opt);
+  document.getElementById('pc').innerHTML=p.caps.map(c=>`<div class="ci"><span class="ci-t">✓</span><span>${c}</span></div>`).join('');
+}
+function openMo(){document.getElementById('mo').classList.add('active');}
+
+/* ═══════════════════════════════════════════════════
+   ENTER ROOM
+═══════════════════════════════════════════════════ */
+function enterRoom(){
+  document.getElementById('mo').classList.remove('active');
+  P[S.path].scenarios.forEach(sc=>{S.scenarios[sc.k]=true;});
+  document.getElementById('bar-title').textContent=P[S.path].name;
+  document.getElementById('bar-camt').style.display='inline';
+  showScr('mr');
+  renderScenarios();
+  initObserver();
+  initDemoObserver();
+  initPlayObserver();
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════ */
+const SECS=['s1','s2','s3','s4','s5','s6'];
+function mark(id){
+  S.completed.add(id);
+  updJourney();
+}
+function updJourney(){
+  const ids=['s1','s2','s3','s4','s5','s6'];
+  let lastDone=-1;
+  ids.forEach((id,i)=>{if(S.completed.has(id))lastDone=i;});
+  const activeIdx=lastDone+1;
+  ids.forEach((id,i)=>{
+    const el=document.getElementById('ji-'+id);
+    if(!el)return;
+    const ic=el.querySelector('.ji-ic');
+    if(S.completed.has(id)){
+      el.className='ji done';
+      if(ic)ic.textContent='✓';
+    }else if(i===activeIdx){
+      el.className='ji active';
+      if(ic)ic.textContent='→';
+    }else{
+      el.className='ji';
+      if(ic)ic.textContent='';
+    }
+  });
+  const pct=activeIdx>=ids.length?100:activeIdx/ids.length*100;
+  const fill=document.getElementById('jt-fill');
+  if(fill)fill.style.height=pct+'%';
+}
+function jumpTo(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const top=el.getBoundingClientRect().top+window.pageYOffset-80;
+  window.scrollTo({top,behavior:'smooth'});
+}
+function initObserver(){
+  // Journey tracker uses completion state, not scroll position
+}
+
+/* ═══════════════════════════════════════════════════
+   PLAY BUTTON RING SYSTEM
+═══════════════════════════════════════════════════ */
+let AP=null; // activePlay:{id,btn,secId,rafId,startTime,priorMs,totalMs,txt,scrollPaused}
+
+function estMs(text){return Math.max(text.length*78,2200);}
+function getCirc(btn){const fg=btn.querySelector('.ring-fg');return fg?parseFloat(fg.getAttribute('stroke-dasharray')||'106.8'):106.8;}
+function setRingOff(btn,pct){const fg=btn.querySelector('.ring-fg');if(!fg)return;const c=getCirc(btn);fg.style.strokeDashoffset=c*(1-Math.min(pct,1));}
+function setRingCol(btn,col){const fg=btn.querySelector('.ring-fg');if(fg)fg.style.stroke=col||'';}
+function setRingOp(btn,v){const fg=btn.querySelector('.ring-fg');if(fg)fg.style.opacity=v;}
+function setIC(btn,ch){const ic=btn.querySelector('.pb-ic');if(ic)ic.textContent=ch;}
+
+function rafTick(){
+  if(!AP||AP.scrollPaused)return;
+  const elapsed=performance.now()-AP.startTime+AP.priorMs;
+  const pct=elapsed/AP.totalMs;
+  setRingOff(AP.btn,pct);
+  if(pct>=1){completePBRing();return;}
+  AP.rafId=requestAnimationFrame(rafTick);
+}
+
+function startPB(id,text,btn,secId){
+  if(AP&&AP.id!==id)resetPB();
+  const totalMs=estMs(text);
+  AP={id,btn,secId,rafId:null,startTime:performance.now(),priorMs:0,totalMs,txt:text,scrollPaused:false};
+  btn.classList.add('playing');
+  btn.style.boxShadow='0 0 12px rgba(45,212,191,0.4)';
+  setIC(btn,'⏸');
+  setRingCol(btn,'#2DD4BF');
+  setRingOp(btn,'1');
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const vx=S.voice==='arjun'?getMale():getFem();
+  if(vx)u.voice=vx;
+  u.pitch=S.voice==='arjun'?0.9:1.1;
+  u.rate=0.95;
+  AP.utt=u;
+  u.onend=()=>{if(AP&&AP.id===id)completePBRing();};
+  u.onerror=()=>{if(AP&&AP.id===id)resetPB();};
+  speechSynthesis.speak(u);
+  AP.rafId=requestAnimationFrame(rafTick);
+}
+
+function pausePBScroll(){
+  if(!AP||AP.scrollPaused)return;
+  AP.priorMs+=performance.now()-AP.startTime;
+  AP.scrollPaused=true;
+  cancelAnimationFrame(AP.rafId);
+  speechSynthesis.cancel();
+  setRingCol(AP.btn,'#E63946');
+  setIC(AP.btn,'▶');
+  AP.btn.classList.remove('playing');
+  AP.btn.style.boxShadow='';
+}
+
+function resumePBScroll(){
+  if(!AP||!AP.scrollPaused)return;
+  AP.scrollPaused=false;
+  AP.startTime=performance.now();
+  setRingCol(AP.btn,'#2DD4BF');
+  AP.btn.classList.add('playing');
+  AP.btn.style.boxShadow='0 0 12px rgba(45,212,191,0.4)';
+  setIC(AP.btn,'⏸');
+  const remaining=AP.totalMs-AP.priorMs;
+  if(remaining>300){
+    speechSynthesis.cancel();
+    const u2=new SpeechSynthesisUtterance(AP.txt||'');
+    if(AP.utt&&AP.utt.voice)u2.voice=AP.utt.voice;
+    u2.pitch=AP.utt?AP.utt.pitch:1.1;
+    u2.rate=AP.utt?AP.utt.rate:0.95;
+    u2.onend=()=>{if(AP)completePBRing();};
+    u2.onerror=()=>{if(AP)resetPB();};
+    speechSynthesis.speak(u2);
+  }
+  AP.rafId=requestAnimationFrame(rafTick);
+}
+
+function completePBRing(){
+  if(!AP)return;
+  const btn=AP.btn;
+  cancelAnimationFrame(AP.rafId);
+  setRingOff(btn,1);
+  setRingCol(btn,'#2DD4BF');
+  btn.style.boxShadow='0 0 12px rgba(45,212,191,0.4)';
+  AP=null;
+  setTimeout(()=>{
+    setRingOp(btn,'0');
+    setIC(btn,'✓');
+    btn.classList.remove('playing');
+    btn.classList.add('pb-done');
+    btn.style.boxShadow='';
+    setTimeout(()=>resetPBVisual(btn),3200);
+  },500);
+}
+
+function resetPB(){
+  if(!AP)return;
+  cancelAnimationFrame(AP.rafId);
+  speechSynthesis.cancel();
+  resetPBVisual(AP.btn);
+  AP=null;
+}
+
+function resetPBVisual(btn){
+  const circ=getCirc(btn);
+  const fg=btn.querySelector('.ring-fg');
+  if(fg){fg.style.strokeDashoffset=circ;fg.style.stroke='';fg.style.opacity='';}
+  setIC(btn,'▶');
+  btn.classList.remove('playing','pb-done');
+  btn.style.boxShadow='';
+  const ic=btn.querySelector('.pb-ic');
+  if(ic)ic.style.color='';
+}
+
+function initPlayObserver(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!AP||AP.secId!==e.target.id)return;
+      if(!e.isIntersecting)pausePBScroll();
+      else if(AP.scrollPaused)resumePBScroll();
+    });
+  },{threshold:0.3});
+  ['s1','s2','s4','s5'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+}
+
+/* ═══════════════════════════════════════════════════
+   S1: VOICE
+═══════════════════════════════════════════════════ */
+function selV(who){
+  S.voice=who;
+  document.getElementById('vt').classList.toggle('sel',who==='tripti');
+  document.getElementById('va').classList.toggle('sel',who==='arjun');
+  document.getElementById('bar-vname').textContent=who.charAt(0).toUpperCase()+who.slice(1);
+  mark('s1');
+  playV(who);
+}
+function playV(who){
+  if(!S.speechOK){document.getElementById('sw').style.display='block';return;}
+  const id='pb-'+who[0];
+  const btn=document.getElementById(id);
+  if(!btn)return;
+  if(AP&&AP.id===id&&!AP.scrollPaused){resetPB();return;}
+  startPB(id,"Hi, this is a reminder about your appointment tomorrow at 4 PM. Should I confirm it for you?",btn,'s1');
+}
+function replayV(){if(S.voice)playV(S.voice);}
+function togTB(id){document.getElementById(id).classList.toggle('open');}
+
+/* ═══════════════════════════════════════════════════
+   S2: BEHAVIOR
+═══════════════════════════════════════════════════ */
+const SQ=[
+  'This is a reminder about your appointment tomorrow at 4 PM.',
+  'Hi! Just a heads up, you have got an appointment coming up tomorrow at 4.',
+  'Hey! Just wanted to quickly check in about that appointment of yours tomorrow — are we still good?'
+];
+const SPQ=[
+  'Responds in about half a second, brief pause before replying.',
+  'Responds instantly, no pause at all.'
+];
+function gSQ(v){return v<=33?SQ[0]:v<=66?SQ[1]:SQ[2];}
+function gSPQ(v){return v<50?SPQ[0]:SPQ[1];}
+function updStyle(v){
+  document.getElementById('qst').textContent=gSQ(parseInt(v));
+  updTD();mark('s2');
+}
+function updSpeed(v){
+  document.getElementById('qsp').textContent=gSPQ(parseInt(v));
+  updTD();mark('s2');
+}
+function updTD(){
+  const sv=parseInt(document.getElementById('sls').value);
+  const spv=parseInt(document.getElementById('slsp').value);
+  const temp=(0.3+sv/100*0.7).toFixed(2);
+  const stab=(0.95-sv/100*0.55).toFixed(2);
+  const buf=Math.round(700-spv/100*600);
+  const te=document.getElementById('td-t'),se=document.getElementById('td-s'),be=document.getElementById('td-b');
+  if(te)te.textContent=temp;if(se)se.textContent=stab;if(be)be.textContent=buf+'ms';
+}
+function hearItPB(textId,btnId,secId){
+  if(!S.speechOK)return;
+  const btn=document.getElementById(btnId);
+  if(!btn)return;
+  if(AP&&AP.id===btnId&&!AP.scrollPaused){resetPB();return;}
+  const text=document.getElementById(textId).textContent;
+  startPB(btnId,text,btn,secId);
+}
+
+/* ═══════════════════════════════════════════════════
+   S3: SAFETY NET
+═══════════════════════════════════════════════════ */
+function togSF(key){
+  const other=key==='transfer'?'dontknow':'transfer';
+  const isOn=S.safety[key];
+  if(isOn&&!S.safety[other]){
+    // Warn: turning off last fallback
+    const w=document.getElementById('sf-warn');
+    w.style.display='block';
+    const badge=document.getElementById('sfbadge');
+    badge.style.display='inline-flex';
+    setTimeout(()=>{w.style.display='none';badge.style.display='none';},4000);
+  }
+  S.safety[key]=!isOn;
+  document.getElementById(key==='transfer'?'ttr':'tdk').classList.toggle('on',S.safety[key]);
+  const nf=document.getElementById('sf-none');
+  if(!S.safety.transfer&&!S.safety.dontknow)nf.classList.add('show');
+  else nf.classList.remove('show');
+  mark('s3');
+}
+function getSFMsg(){
+  if(S.safety.transfer)return'⚡ Safety net fired — transferring to team';
+  if(S.safety.dontknow)return'📋 Question logged — agent ended call politely';
+  return'⚠️ No fallback — agent call terminated';
+}
+
+/* ═══════════════════════════════════════════════════
+   S4: SCENARIOS
+═══════════════════════════════════════════════════ */
+function renderScenarios(){
+  const scs=P[S.path].scenarios;
+  const cont=document.getElementById('scont');
+  const RING='<svg class="pb-ring" viewBox="0 0 40 40"><circle class="ring-bg" cx="20" cy="20" r="17"/><circle class="ring-fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="106.8"/></svg>';
+  cont.innerHTML=scs.map(sc=>{
+    const badge=sc.nn?'<span class="nn-badge">NON NEGOTIABLE</span>':'';
+    return`<div class="scard" id="sc-${sc.k}">
+      <div class="spl-wrap">
+        <button class="pb" id="pb-sc-${sc.k}" onclick="playScen('${sc.k}')" aria-label="Play">${RING}<span class="pb-ic">▶</span></button>
+      </div>
+      <div class="sci">
+        <h3>${sc.t} ${badge}</h3>
+        <p>${sc.s}</p>
+        <div class="nn-warn" id="nnw-${sc.k}">This scenario is required by telecom regulations. Your agent must respect do-not-contact requests or risk number blacklisting.</div>
+      </div>
+      <button class="tog on" id="tog-${sc.k}" onclick="togSc('${sc.k}')" aria-label="Toggle">
+        <div class="tth"></div>
+      </button>
+    </div>`;
+  }).join('');
+}
+function playScen(k){
+  const sc=P[S.path].scenarios.find(x=>x.k===k);
+  if(!sc)return;
+  const id='pb-sc-'+k;
+  const btn=document.getElementById(id);
+  if(!btn)return;
+  if(AP&&AP.id===id&&!AP.scrollPaused){resetPB();return;}
+  startPB(id,sc.sp,btn,'s4');
+  mark('s4');
+}
+function togSc(k){
+  const sc=P[S.path].scenarios.find(x=>x.k===k);
+  if(sc&&sc.nn&&S.scenarios[k]){
+    // Non-neg: bounce and warn
+    const warn=document.getElementById('nnw-'+k);
+    if(warn){warn.classList.add('show');setTimeout(()=>warn.classList.remove('show'),4500);}
+    const btn=document.getElementById('tog-'+k);
+    btn.classList.add('bounce');setTimeout(()=>btn.classList.remove('bounce'),500);
+    return;
+  }
+  S.scenarios[k]=!S.scenarios[k];
+  document.getElementById('tog-'+k).classList.toggle('on',S.scenarios[k]);
+  mark('s4');
+}
+
+/* ═══════════════════════════════════════════════════
+   S5: DEMO
+═══════════════════════════════════════════════════ */
+let dSteps=[];
+
+function buildSteps(){
+  const scs=P[S.path].scenarios.filter(sc=>S.scenarios[sc.k]!==false);
+  const steps=[];
+  scs.forEach((sc,idx)=>{
+    const pct=Math.round((idx+1)/scs.length*95);
+    steps.push({t:'label',text:sc.t.toUpperCase(),idx});
+    steps.push({t:'ab',text:sc.d.a1});
+    steps.push({t:'spk',text:sc.d.a1});
+    if(sc.d.c){
+      steps.push({t:'cb',text:sc.d.c});
+      steps.push({t:'wait',ms:600});
+    }
+    if(sc.d.a2){
+      steps.push({t:'ab',text:sc.d.a2});
+      steps.push({t:'spk',text:sc.d.a2});
+    }
+    if(sc.sf){
+      steps.push({t:'wait',ms:500});
+      steps.push({t:'sys',text:getSFMsg(),col:'orange'});
+    }
+    if(sc.dncSys){
+      steps.push({t:'wait',ms:500});
+      steps.push({t:'sys',text:'🔒 DNC recorded — no further contact will be made',col:'teal'});
+    }
+    if(sc.escSys){
+      steps.push({t:'wait',ms:500});
+      steps.push({t:'sys',text:'⚡ Escalated — security team notified',col:'orange'});
+    }
+    if(sc.logSys){
+      steps.push({t:'wait',ms:500});
+      steps.push({t:'sys',text:'📋 Question logged — team will follow up',col:'teal'});
+    }
+    steps.push({t:'credit',pct});
+    steps.push({t:'wait',ms:900});
+  });
+  return steps;
+}
+
+function initDemoProg(){
+  const scs=P[S.path].scenarios.filter(sc=>S.scenarios[sc.k]!==false);
+  const p=document.getElementById('dprog');
+  p.innerHTML=scs.map((_,i)=>`<div class="dp" id="dp-${i}"></div>`).join('');
+  p.style.display=scs.length?'flex':'none';
+}
+
+function updProg(idx){
+  document.querySelectorAll('.dp').forEach((el,i)=>{
+    el.classList.toggle('active',i===idx);
+    el.classList.toggle('done',i<idx);
+  });
+}
+
+function addBbl(txt,type){
+  return new Promise(res=>{
+    const d=document.createElement('div');
+    d.className='bbl b'+type;d.textContent=txt;
+    const m=document.getElementById('dm');
+    m.appendChild(d);m.scrollTop=m.scrollHeight;
+    setTimeout(res,200);
+  });
+}
+
+function setCredit(pct){
+  S.creditPct=Math.min(pct,95);
+  const amt=(S.creditPct/100*5).toFixed(2);
+  document.getElementById('bar-camt').textContent=`$${amt} / $5.00`;
+  const tf=document.getElementById('bar-cfill');
+  tf.style.width=S.creditPct+'%';
+  tf.style.background=S.creditPct>=80?'var(--orange)':S.creditPct>=50?'var(--yellow)':'var(--teal)';
+  const df=document.getElementById('df');
+  df.style.width=S.creditPct+'%';
+  if(S.creditPct<=50){df.style.background='var(--teal)';}
+  else if(S.creditPct<=80){const tp=(50/S.creditPct*100).toFixed(1);df.style.background=`linear-gradient(to right,var(--teal) ${tp}%,var(--yellow) ${tp}%)`;}
+  else{const tp=(50/S.creditPct*100).toFixed(1),yp=(80/S.creditPct*100).toFixed(1);df.style.background=`linear-gradient(to right,var(--teal) ${tp}%,var(--yellow) ${tp}%,var(--yellow) ${yp}%,var(--orange) ${yp}%)`;}
+}
+
+async function runDemoLoop(){
+  for(let i=S.demoStepIdx;i<dSteps.length;){
+    if(!S.demoRunning)return;
+    while(S.demoScrollPaused&&S.demoRunning)await slp(100);
+    if(!S.demoRunning)return;
+    S.demoStepIdx=i;
+    const st=dSteps[i];
+    switch(st.t){
+      case'label':
+        document.getElementById('dsl').textContent=st.text;
+        updProg(st.idx);break;
+      case'ab':await addBbl(st.text,'a');break;
+      case'cb':await addBbl(st.text,'c');break;
+      case'sys':{
+        const d=document.createElement('div');
+        d.className='bbl bsy'+(st.col==='teal'?' teal':'');
+        d.textContent=st.text;
+        const m=document.getElementById('dm');m.appendChild(d);m.scrollTop=m.scrollHeight;
+        await slp(200);break;
+      }
+      case'spk':await spk(st.text,S.voice||'tripti');break;
+      case'wait':await slp(st.ms);break;
+      case'credit':setCredit(st.pct);break;
+    }
+    if(S.demoScrollPaused)continue; // Re-check pause before advancing
+    i++;
+  }
+  completeDemo();
+}
+
+function runDemo(){
+  if(S.demoRunning)return;
+  S.demoRunning=true;S.demoDone=false;S.demoStepIdx=0;S.demoScrollPaused=false;
+  document.getElementById('dsw').style.display='none';
+  document.getElementById('dc').classList.add('active');
+  document.getElementById('dstop').style.display='inline-flex';
+  document.getElementById('drep').style.display='none';
+  document.getElementById('ddone').classList.remove('active');
+  document.getElementById('dpause').style.display='none';
+  document.getElementById('dm').innerHTML='';
+  const vn=S.voice||'tripti';
+  document.getElementById('dvn').textContent=vn.charAt(0).toUpperCase()+vn.slice(1);
+  S.timerSecs=0;
+  clearInterval(S.timerInt);
+  S.timerInt=setInterval(()=>{
+    S.timerSecs++;
+    const m=Math.floor(S.timerSecs/60),s=S.timerSecs%60;
+    document.getElementById('dtmr').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  },1000);
+  dSteps=buildSteps();
+  initDemoProg();
+  runDemoLoop();
+}
+
+function stopDemo(){
+  S.demoRunning=false;
+  speechSynthesis.cancel&&speechSynthesis.cancel();
+  clearInterval(S.timerInt);
+  document.getElementById('dstop').style.display='none';
+  document.getElementById('drep').style.display='inline-flex';
+}
+
+function replayDemo(){
+  S.demoRunning=false;
+  speechSynthesis.cancel&&speechSynthesis.cancel();
+  clearInterval(S.timerInt);
+  document.getElementById('dm').innerHTML='';
+  document.getElementById('ddone').classList.remove('active');
+  document.getElementById('drep').style.display='none';
+  document.getElementById('dstop').style.display='none';
+  setTimeout(()=>runDemo(),100);
+}
+
+function completeDemo(){
+  S.demoRunning=false;S.demoDone=true;
+  clearInterval(S.timerInt);
+  document.getElementById('dstop').style.display='none';
+  document.getElementById('drep').style.display='inline-flex';
+  document.getElementById('ddone').classList.add('active');
+  const dm=document.getElementById('dm');dm.scrollTop=dm.scrollHeight;
+  mark('s5');
+  // Demo pill
+  const pill=document.getElementById('demo-pill');
+  pill.textContent='Demo done';
+  pill.style.background='rgba(45,212,191,0.13)';
+  pill.style.borderColor='rgba(45,212,191,0.28)';
+  pill.style.color='var(--teal)';
+  setCredit(95);
+  slp(1500).then(()=>document.getElementById('s6').scrollIntoView({behavior:'smooth',block:'start'}));
+}
+
+// Demo IntersectionObserver (threshold 0.5)
+function initDemoObserver(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(S.demoRunning){
+        if(!e.isIntersecting&&!S.demoScrollPaused){
+          S.demoScrollPaused=true;
+          speechSynthesis.cancel&&speechSynthesis.cancel();
+          document.getElementById('dpause').style.display='block';
+        }else if(e.isIntersecting&&S.demoScrollPaused){
+          S.demoScrollPaused=false;
+          document.getElementById('dpause').style.display='none';
+        }
+      }
+    });
+  },{threshold:0.5});
+  const el=document.getElementById('s5');
+  if(el)obs.observe(el);
+}
+
+/* ═══════════════════════════════════════════════════
+   S6: DECISION
+═══════════════════════════════════════════════════ */
+function togAcc(id){
+  const c=document.getElementById(id);
+  const was=c.classList.contains('open');
+  document.querySelectorAll('.acard').forEach(x=>x.classList.remove('open'));
+  if(!was)c.classList.add('open');
+  mark('s6');
+}
+function selHes(btn){document.querySelectorAll('.hchip').forEach(c=>c.classList.remove('sel'));btn.classList.add('sel');}
+function showCM(){document.getElementById('cm').classList.add('active');}
+function closeCM(){document.getElementById('cm').classList.remove('active');}
+
+/* ═══════════════════════════════════════════════════
+   HAMBURGER PANEL
+═══════════════════════════════════════════════════ */
+function openHP(){document.getElementById('hp').classList.add('open');document.getElementById('hov').classList.add('open');}
+function closeHP(){document.getElementById('hp').classList.remove('open');document.getElementById('hov').classList.remove('open');}
+function togHM(hdr){
+  const item=hdr.closest('.hmi');
+  const was=item.classList.contains('open');
+  document.querySelectorAll('.hmi').forEach(x=>x.classList.remove('open'));
+  if(!was)item.classList.add('open');
+}
+
+/* ═══════════════════════════════════════════════════
+   CHAT WIDGET
+═══════════════════════════════════════════════════ */
+const SYS_PROMPT=`You are Bolna Support, a helpful assistant for business owners building AI calling agents on Bolna. Answer questions about voice agents, how to configure them, what the settings mean, how the demo works, and what happens after go live. Keep answers under 3 sentences. Be warm and practical. You are talking to non-technical Indian business owners.`;
+let chatOpen=false;
+let chatMsgs=[{role:'assistant',content:'Hi! Ask me anything about building your agent, I am here if you get stuck.'}];
+
+function togChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chatpanel').classList.toggle('open',chatOpen);
+  if(chatOpen)document.getElementById('chatinput').focus();
+}
+
+function addChatBbl(txt,role){
+  const d=document.createElement('div');
+  d.className='cm-bbl cm-'+(role==='user'?'u':'a');
+  d.textContent=txt;
+  const m=document.getElementById('chatmsgs');
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+
+function addTyping(){
+  const d=document.createElement('div');
+  d.className='typing';d.id='typing-ind';
+  d.innerHTML='<span></span><span></span><span></span>';
+  const m=document.getElementById('chatmsgs');
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+
+function removeTyping(){
+  const t=document.getElementById('typing-ind');
+  if(t)t.remove();
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chatinput');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';
+  chatMsgs.push({role:'user',content:txt});
+  addChatBbl(txt,'user');
+  addTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system:SYS_PROMPT,
+        messages:chatMsgs
+      })
+    });
+    const data=await res.json();
+    removeTyping();
+    const reply=(data.content&&data.content[0]&&data.content[0].text)||'Sorry, I could not reach support right now. Please try again.';
+    chatMsgs.push({role:'assistant',content:reply});
+    addChatBbl(reply,'assistant');
+  }catch(e){
+    removeTyping();
+    const msg='Sorry, I could not reach support right now. Please try again.';
+    chatMsgs.push({role:'assistant',content:msg});
+    addChatBbl(msg,'assistant');
+  }
+}
+</script>
+</body>
+</html>
